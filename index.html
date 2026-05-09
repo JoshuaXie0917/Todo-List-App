@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Day 2 Todo Practice</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>My Todo List</h1>
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Enter a new task">
+            <button id="addBtn">Add Task</button>
+        </div>
+        <button id="allBtn">All</button>
+        <Button id="activeBtn">Active</Button>
+        <Button id="completedBtn">Completed</Button>
+        <button id="clearCompletedBtn">Clear Completed</button>
+        <ul id="taskList"></ul>
+        <div id="emptyMessage">
+            <p>📭</p>
+            <p>No tasks yet</p>
+        </div>
+        <div id="stats"></div>
+        <h2 id="pageTitle">All Tasks</h2>
+        <select id="prioritySelect">
+            <option value="high">High Priority</option>
+            <option value="medium">Medium Priority</option>
+            <option value="low">Low Priority</option>
+        </select>
+        <select id="priorityFilter">
+            <option value="all">All Priorities</option>
+            <option value="high">High Priority</option>
+            <option value="medium">Medium Priority</option>
+            <option value="low">Low Priority</option>
+        </select>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
