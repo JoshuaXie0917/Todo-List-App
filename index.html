@@ -4,39 +4,100 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Day 2 Todo Practice</title>
+    <title>TaskFlow Lite | Productivity Task Manager</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
     <div class="container">
-        <h1>My Todo List</h1>
-        <div class="input-group">
+        <h1>TaskFlow Lite</h1>
+        <p class="subtitle">A clean and lightweight task manager for organizing daily notes and priorities.</p>
+
+        <div class="dashboard">
+            <div class="stat-card">
+                <span id="totalTasks">0</span>
+                <p>Total Tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <span id="activeTasks">0</span>
+                <p>Active</p>
+            </div>
+
+            <div class="stat-card">
+                <span id="completedTasks">0</span>
+                <p>Completed</p>
+            </div>
+
+            <div class="stat-card">
+                <span id="highPriorityTasks">0</span>
+                <p>High Priority</p>
+            </div>
+        </div>
+
+        <div class="task-form">
             <input type="text" id="taskInput" placeholder="Enter a new task">
+
+            <select id="prioritySelect">
+                <option value="high">High Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="low">Low Priority</option>
+            </select>
+
+            <select id="categorySelect">
+                <option value="study">Study</option>
+                <option value="work">Work</option>
+                <option value="project">Project</option>
+                <option value="life">Life</option>
+                <option value="personal">Personal</option>
+            </select>
+
+            <input type="date" id="dueDateInput">
+
             <button id="addBtn">Add Task</button>
         </div>
-        <button id="allBtn">All</button>
-        <Button id="activeBtn">Active</Button>
-        <Button id="completedBtn">Completed</Button>
-        <button id="clearCompletedBtn">Clear Completed</button>
+
+        <div class="filters">
+            <button id="allBtn">All</button>
+            <button id="activeBtn">Active</button>
+            <button id="completedBtn">Completed</button>
+            <button id="clearCompletedBtn">Clear Completed</button>
+        </div>
+
+        <div class="filter-row">
+            <input type="text" id="searchInput" placeholder="Search tasks...">
+
+            <select id="priorityFilter">
+                <option value="all">All Priorities</option>
+                <option value="high">High Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="low">Low Priority</option>
+            </select>
+
+            <select id="categoryFilter">
+                <option value="all">All Categories</option>
+                <option value="study">Study</option>
+                <option value="work">Work</option>
+                <option value="project">Project</option>
+                <option value="life">Life</option>
+                <option value="personal">Personal</option>
+            </select>
+        </div>
+
+        <h2 id="pageTitle">All Tasks</h2>
+
         <ul id="taskList"></ul>
+
         <div id="emptyMessage">
             <p>📭</p>
-            <p>No tasks yet</p>
+            <p>No tasks found</p>
         </div>
+
         <div id="stats"></div>
-        <h2 id="pageTitle">All Tasks</h2>
-        <select id="prioritySelect">
-            <option value="high">High Priority</option>
-            <option value="medium">Medium Priority</option>
-            <option value="low">Low Priority</option>
-        </select>
-        <select id="priorityFilter">
-            <option value="all">All Priorities</option>
-            <option value="high">High Priority</option>
-            <option value="medium">Medium Priority</option>
-            <option value="low">Low Priority</option>
-        </select>
+
+        <footer class="footer">
+            Built with HTML, CSS, and JavaScript · LocalStorage powered
+        </footer>
     </div>
 
     <script src="script.js"></script>

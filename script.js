@@ -19,8 +19,16 @@ const clearCompletedBtn = document.querySelector("#clearCompletedBtn");
 const prioritySelect = document.querySelector("#prioritySelect");
 const priorityFilter = document.querySelector("#priorityFilter");
 
+const categorySelect = document.querySelector("#categorySelect");
+const dueDateInput = document.querySelector("#dueDateInput");
+const searchInput = document.querySelector("#searchInput");
+const categoryFilter = document.querySelector("#categoryFilter");
+
+let currentSearchText = "";
+
 let currentFilter = "all"; // 当前筛选状态，默认为 "all"
 let currentPriorityFilter = "all";
+let currentCategoryFilter = "all";
 // ===============================
 // 2. 定义任务数据数组
 // ===============================
@@ -31,8 +39,24 @@ let currentPriorityFilter = "all";
 // text      -> 任务文字
 // completed -> 是否完成
 let tasks = [
-    { id: 1, text: "Study", completed: false, priority: "high" },
-    { id: 2, text: "Exercise", completed: true, priority: "medium" }
+    {
+        id: 1,
+        text: "Prepare portfolio project",
+        completed: false,
+        priority: "high",
+        category: "project",
+        dueDate: "2026-06-25",
+        createdAt: Date.now()
+    },
+    {
+        id: 2,
+        text: "Review JavaScript fundamentals",
+        completed: true,
+        priority: "medium",
+        category: "study",
+        dueDate: "2026-06-30",
+        createdAt: Date.now()
+    }
 ];
 
 // ===============================
@@ -52,10 +76,13 @@ addBtn.addEventListener("click", function () {
 
     // 创建新的任务对象
     const task = {
-        id: Date.now(),       // 用时间戳生成唯一 id
-        text: taskText,       // 任务内容
+        id: Date.now(),
+        text: taskText,
         completed: false,
-        priority: prioritySelect.value
+        priority: prioritySelect.value,
+        category: categorySelect.value,
+        dueDate: dueDateInput.value,
+        createdAt: Date.now()
     };
 
     // 把新任务加入 tasks 数组（数据层更新）
@@ -65,13 +92,12 @@ addBtn.addEventListener("click", function () {
     localStorage.setItem("tasks", JSON.stringify(tasks));
 
     // 重新渲染页面（UI层更新）
-    applyFilter();
-    updateStats();
-    updateClearButton();
+    refreshUI();
 
     // 清空输入框
     taskInput.value = "";
     taskInput.focus(); // 让输入框重新获得焦点，方便继续输入
+    dueDateInput.value = "";
 });
 
 taskInput.addEventListener("keydown", function (e) {
@@ -82,6 +108,11 @@ taskInput.addEventListener("keydown", function (e) {
 
 priorityFilter.addEventListener("change", function () {
     currentPriorityFilter = priorityFilter.value;
+    applyFilter();
+});
+
+categoryFilter.addEventListener("change", function () {
+    currentCategoryFilter = categoryFilter.value;
     applyFilter();
 });
 
@@ -115,24 +146,35 @@ completedBtn.addEventListener("click", function () {
 
 window.addEventListener("load", function () {
 
-    // 从浏览器本地存储中读取 tasks
     const savedTasks = localStorage.getItem("tasks");
 
-    // 如果 localStorage 里有数据，就用它覆盖默认 tasks
     if (savedTasks) {
         tasks = JSON.parse(savedTasks);
     }
+
     tasks = tasks.map(task => {
         if (!["high", "medium", "low"].includes(task.priority)) {
-            task.priority = "low"; // 默认值
+            task.priority = "low";
         }
+
+        if (!["study", "work", "project", "life", "personal"].includes(task.category)) {
+            task.category = "personal";
+        }
+
+        if (!task.dueDate) {
+            task.dueDate = "";
+        }
+
+        if (!task.createdAt) {
+            task.createdAt = Date.now();
+        }
+
         return task;
     });
 
-    // 无论有没有 localStorage 数据，都统一渲染页面
-    applyFilter();
-    updateStats();
-    updateClearButton();
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+
+    refreshUI();
 });
 
 
@@ -146,9 +188,33 @@ function addTaskToPage(task) {
     const li = document.createElement("li");
     li.classList.add(task.priority);
 
+    const taskContent = document.createElement("div");
+    taskContent.classList.add("task-content");
+
     const textSpan = document.createElement("span");
-    textSpan.textContent = task.text; // 加个空格，让 Delete 按钮和文字分开
-    li.appendChild(textSpan);
+    textSpan.textContent = task.text;
+    textSpan.classList.add("task-text");
+
+    const meta = document.createElement("div");
+    meta.classList.add("task-meta");
+
+    const priorityLabel = document.createElement("span");
+    priorityLabel.textContent = task.priority.toUpperCase();
+
+    const categoryLabel = document.createElement("span");
+    categoryLabel.textContent = task.category;
+
+    const dueDateLabel = document.createElement("span");
+    dueDateLabel.textContent = task.dueDate ? `Due: ${task.dueDate}` : "No due date";
+
+    meta.appendChild(priorityLabel);
+    meta.appendChild(categoryLabel);
+    meta.appendChild(dueDateLabel);
+
+    taskContent.appendChild(textSpan);
+    taskContent.appendChild(meta);
+
+    li.appendChild(taskContent);
 
     // 如果这个任务的数据状态是已完成，
     // 页面初始显示时就加上 completed 样式（红线）
@@ -164,9 +230,7 @@ function addTaskToPage(task) {
         task.completed = !task.completed;
 
         localStorage.setItem("tasks", JSON.stringify(tasks));
-        applyFilter();
-        updateStats();
-        updateClearButton();
+        refreshUI();
     });
 
     // 创建 Delete 按钮
@@ -196,9 +260,7 @@ function addTaskToPage(task) {
             // 更新 localStorage
             localStorage.setItem("tasks", JSON.stringify(tasks));
             // 重新渲染页面
-            applyFilter();
-            updateStats();
-            updateClearButton();
+            refreshUI();
         }, 400);
     });
     textSpan.addEventListener("dblclick", function (e) {
@@ -219,32 +281,24 @@ function addTaskToPage(task) {
 
                 task.text = newText;
                 localStorage.setItem("tasks", JSON.stringify(tasks));
-                applyFilter();
-                updateStats();
-                updateClearButton();
+                refreshUI();
             }
 
             if (e.key === "Escape") {
-                applyFilter();
-                updateStats();
-                updateClearButton();
+                refreshUI();
             }
         });
         input.addEventListener("blur", function () {
             const newText = input.value.trim();
 
             if (newText === "") {
-                applyFilter(); // 还原
-                updateStats();
-                updateClearButton();
+                refreshUI();
                 return;
             }
 
             task.text = newText;
             localStorage.setItem("tasks", JSON.stringify(tasks));
-            applyFilter();
-            updateStats();
-            updateClearButton();
+            refreshUI();
         });
 
     });
@@ -260,9 +314,12 @@ clearCompletedBtn.addEventListener("click", function () {
     tasks = tasks.filter(task => !task.completed);
     localStorage.setItem("tasks", JSON.stringify(tasks));
 
+    refreshUI();
+});
+
+searchInput.addEventListener("input", function () {
+    currentSearchText = searchInput.value.trim().toLowerCase();
     applyFilter();
-    updateStats();
-    updateClearButton();
 });
 
 function updateClearButton() {
@@ -273,6 +330,18 @@ function updateStats() {
     const activeCount = tasks.filter(task => !task.completed).length;
     const completedCount = tasks.filter(task => task.completed).length;
     document.querySelector("#stats").textContent = `Active: ${activeCount} | Completed: ${completedCount}`;
+}
+
+function updateDashboard() {
+    const totalCount = tasks.length;
+    const activeCount = tasks.filter(task => !task.completed).length;
+    const completedCount = tasks.filter(task => task.completed).length;
+    const highPriorityCount = tasks.filter(task => task.priority === "high").length;
+
+    document.querySelector("#totalTasks").textContent = totalCount;
+    document.querySelector("#activeTasks").textContent = activeCount;
+    document.querySelector("#completedTasks").textContent = completedCount;
+    document.querySelector("#highPriorityTasks").textContent = highPriorityCount;
 }
 
 
@@ -302,29 +371,53 @@ function applyFilter() {
         low: 1
     };
 
-    // 1️⃣ 排序
-    tasks.sort((a, b) => {
-        if (a.completed !== b.completed) {
-            return a.completed - b.completed;
-        }
-        return priorityOrder[b.priority] - priorityOrder[a.priority];
-    });
+    let filteredTasks = [...tasks];
 
-    let filteredTasks = tasks;
-
-    // 2️⃣ 状态筛选
+    // 1. 状态筛选
     if (currentFilter === "active") {
         filteredTasks = filteredTasks.filter(task => !task.completed);
     } else if (currentFilter === "completed") {
         filteredTasks = filteredTasks.filter(task => task.completed);
     }
 
-    // ⭐ 3️⃣ priority 筛选（你缺的）
+    // 2. 优先级筛选
     if (currentPriorityFilter !== "all") {
         filteredTasks = filteredTasks.filter(task => task.priority === currentPriorityFilter);
     }
 
-    // 4️⃣ 渲染
+    // 3. 分类筛选
+    if (currentCategoryFilter !== "all") {
+        filteredTasks = filteredTasks.filter(task => task.category === currentCategoryFilter);
+    }
+
+    // 4. 关键词搜索
+    if (currentSearchText !== "") {
+        filteredTasks = filteredTasks.filter(task =>
+            task.text.toLowerCase().includes(currentSearchText) ||
+            task.category.toLowerCase().includes(currentSearchText)
+        );
+    }
+
+    // 5. 排序：未完成在前，高优先级在前，早截止在前
+    filteredTasks.sort((a, b) => {
+        if (a.completed !== b.completed) {
+            return a.completed - b.completed;
+        }
+
+        if (priorityOrder[b.priority] !== priorityOrder[a.priority]) {
+            return priorityOrder[b.priority] - priorityOrder[a.priority];
+        }
+
+        if (a.dueDate && b.dueDate) {
+            return new Date(a.dueDate) - new Date(b.dueDate);
+        }
+
+        if (a.dueDate && !b.dueDate) return -1;
+        if (!a.dueDate && b.dueDate) return 1;
+
+        return b.createdAt - a.createdAt;
+    });
+
     renderTasks(filteredTasks);
 
     updateActiveButton();
@@ -362,4 +455,10 @@ function updatePageTitle() {
     } else if (currentFilter === "completed") {
         title.textContent = "Completed Tasks";
     }
+}
+function refreshUI() {
+    applyFilter();
+    updateStats();
+    updateDashboard();
+    updateClearButton();
 }
